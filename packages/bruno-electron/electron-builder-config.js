@@ -10,6 +10,10 @@ const config = {
   },
   extraResources: [
     {
+      from: 'resources/icons/win/custom.ico',
+      to: 'icons/custom.ico'
+    },
+    {
       from: 'resources/data/sample-collection.json',
       to: 'data/sample-collection.json'
     }
@@ -93,7 +97,7 @@ const config = {
   },
   win: {
     artifactName: '${name}_${version}_${arch}_win.${ext}',
-    icon: 'resources/icons/win/icon.ico',
+    icon: 'resources/icons/win/custom.ico',
     target: [
       {
         target: 'nsis',

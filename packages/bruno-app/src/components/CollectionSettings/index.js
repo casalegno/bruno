@@ -2,7 +2,7 @@ import React from 'react';
 import classnames from 'classnames';
 import get from 'lodash/get';
 import { updateSettingsSelectedTab } from 'providers/ReduxStore/slices/collections';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import ProxySettings from './ProxySettings';
 import ClientCertSettings from './ClientCertSettings';
 import Headers from './Headers';
@@ -15,10 +15,24 @@ import StyledWrapper from './StyledWrapper';
 import Vars from './Vars/index';
 import StatusDot from 'components/StatusDot';
 import Overview from './Overview/index';
+import RepositoryPanel from 'components/Git/RepositoryPanel';
+import useGitRepository from 'hooks/useGitRepository';
+import { addTab } from 'providers/ReduxStore/slices/tabs';
 
 const CollectionSettings = ({ collection }) => {
   const dispatch = useDispatch();
-  const tab = collection.settingsSelectedTab;
+  const { info: repository } = useGitRepository(collection.pathname);
+  const workspace = useSelector((state) => state.workspaces.workspaces.find((w) => w.uid === state.workspaces.activeWorkspaceUid));
+  const { info: workspaceRepository } = useGitRepository(workspace?.pathname);
+  const ownsRepository = repository?.ownsRepository;
+  const inheritedFromWorkspace = repository?.root && !ownsRepository && workspaceRepository?.ownsRepository
+    && repository.root === workspaceRepository.root;
+  const tab = collection.settingsSelectedTab === 'git' && !ownsRepository ? 'overview' : collection.settingsSelectedTab;
+  const openWorkspaceGit = () => dispatch(addTab({
+    uid: `${workspace.scratchCollectionUid}-git`,
+    collectionUid: workspace.scratchCollectionUid,
+    type: 'workspaceGit'
+  }));
   const setTab = (tab) => {
     dispatch(
       updateSettingsSelectedTab({
@@ -64,6 +78,9 @@ const CollectionSettings = ({ collection }) => {
 
   const getTabPanel = (tab) => {
     switch (tab) {
+      case 'git': {
+        return <RepositoryPanel key={collection.pathname} folder={collection.pathname} />;
+      }
       case 'overview': {
         return <Overview collection={collection} />;
       }
@@ -145,7 +162,19 @@ const CollectionSettings = ({ collection }) => {
           Protobuf
           {protobufConfig.protoFiles && protobufConfig.protoFiles.length > 0 && <StatusDot />}
         </div>
+        {ownsRepository && (
+          <div className={getTabClassname('git')} role="tab" data-testid="collection-settings-tab-git" onClick={() => setTab('git')}>
+            Git
+          </div>
+        )}
       </div>
+      {repository?.root && !ownsRepository && (
+        <div className="mt-3 muted" data-testid="collection-parent-repository">
+          {inheritedFromWorkspace && workspace?.scratchCollectionUid ? (
+            <button type="button" className="underline" onClick={openWorkspaceGit}>Git is managed by this workspace. Open workspace Git.</button>
+          ) : <span>Git is managed by the parent repository: {repository.root}</span>}
+        </div>
+      )}
       <section className="mt-4 h-full overflow-auto">{getTabPanel(tab)}</section>
     </StyledWrapper>
   );

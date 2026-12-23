@@ -35,6 +35,7 @@ import { useTabPaneBoundaries } from 'hooks/useTabPaneBoundaries/index';
 import { ScopedPersistenceProvider } from 'hooks/usePersistedState/PersistedScopeProvider';
 import ResponseExample from 'components/ResponseExample';
 import WorkspaceOverview from 'components/WorkspaceHome/WorkspaceOverview';
+import RepositoryPanel from 'components/Git/RepositoryPanel';
 import Preferences from 'components/Preferences';
 import EnvironmentSettings from 'components/Environments/EnvironmentSettings';
 import GlobalEnvironmentSettings from 'components/Environments/GlobalEnvironmentSettings';
@@ -197,6 +198,10 @@ const RequestTabPanel = () => {
 
   if (focusedTab.type === 'workspaceOverview') {
     return activeWorkspace ? <WorkspaceOverview workspace={activeWorkspace} /> : null;
+  }
+
+  if (focusedTab.type === 'workspaceGit') {
+    return activeWorkspace ? <RepositoryPanel key={activeWorkspace.pathname} folder={activeWorkspace.pathname} /> : null;
   }
 
   if (focusedTab.type === 'workspaceEnvironments') {

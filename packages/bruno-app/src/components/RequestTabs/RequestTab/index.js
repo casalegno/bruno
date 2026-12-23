@@ -157,6 +157,7 @@ const RequestTab = ({ tab, collection, tabIndex, collectionRequestTabs, folderUi
     'preferences',
     'workspaceOverview',
     'workspaceEnvironments',
+    'workspaceGit',
     'openapi-sync',
     'openapi-spec'
   ];
@@ -352,7 +353,7 @@ const RequestTab = ({ tab, collection, tabIndex, collectionRequestTabs, folderUi
           <SpecialTab handleCloseClick={handleCloseGlobalEnvironmentSettings} handleDoubleClick={() => dispatch(makeTabPermanent({ uid: tab.uid }))} type={tab.type} hasDraft={hasGlobalEnvironmentDraft} />
         ) : tab.type === 'workspaceOverview' ? (
           <SpecialTab handleCloseClick={null} type={tab.type} />
-        ) : tab.type === 'workspaceEnvironments' ? (
+        ) : (tab.type === 'workspaceEnvironments' || tab.type === 'workspaceGit') ? (
           <SpecialTab handleCloseClick={null} type={tab.type} />
         ) : (
           <SpecialTab handleCloseClick={handleCloseClick} handleDoubleClick={() => dispatch(makeTabPermanent({ uid: tab.uid }))} type={tab.type} />

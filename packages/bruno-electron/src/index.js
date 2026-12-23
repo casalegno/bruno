@@ -223,7 +223,11 @@ app.on('ready', async () => {
       webviewTag: true
     },
     title: 'Bruno',
-    icon: path.join(__dirname, 'about/256x256.png'),
+    icon: isWindows
+      ? (app.isPackaged
+          ? path.join(process.resourcesPath, 'icons/custom.ico')
+          : path.join(__dirname, '../resources/icons/win/custom.ico'))
+      : path.join(__dirname, 'about/256x256.png'),
     titleBarStyle: isMac ? 'hiddenInset' : isWindows ? 'hidden' : undefined,
     frame: isLinux ? false : true,
     trafficLightPosition: isMac ? { x: 12, y: 10 } : undefined

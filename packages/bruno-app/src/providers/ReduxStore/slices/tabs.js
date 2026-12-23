@@ -29,6 +29,7 @@ export const tabsSlice = createSlice({
         'preferences',
         'workspaceOverview',
         'workspaceEnvironments',
+        'workspaceGit',
         'openapi-sync',
         'openapi-spec'
       ];
@@ -264,7 +265,7 @@ export const tabsSlice = createSlice({
       const activeTab = find(state.tabs, (t) => t.uid === state.activeTabUid);
       const tabUids = action.payload.tabUids || [];
 
-      const nonClosableTypes = ['workspaceOverview', 'workspaceEnvironments'];
+      const nonClosableTypes = ['workspaceOverview', 'workspaceEnvironments', 'workspaceGit'];
       state.tabs = filter(state.tabs, (t) =>
         !tabUids.includes(t.uid) || nonClosableTypes.includes(t.type)
       );

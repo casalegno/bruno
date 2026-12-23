@@ -390,6 +390,22 @@ export const switchWorkspace = (workspaceUid) => {
         type: 'workspaceEnvironments'
       }));
 
+      try {
+        const repository = await ipcRenderer.invoke('renderer:git-inspect', workspace.pathname);
+        // The user may have switched workspaces while Git was responding.
+        if (getState().workspaces.activeWorkspaceUid !== workspaceUid) return;
+        if (repository.ownsRepository) {
+          dispatch(addTab({
+            uid: `${scratchCollection.uid}-git`,
+            collectionUid: scratchCollection.uid,
+            type: 'workspaceGit'
+          }));
+        }
+      } catch (error) {
+        // Git is optional; a missing executable must not prevent opening a workspace.
+        console.warn('Workspace Git detection failed:', error.message);
+      }
+
       dispatch(focusTab({
         uid: overviewTabUid
       }));
